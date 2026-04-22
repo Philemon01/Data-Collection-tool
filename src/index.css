@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-[#0d1117] text-[#c9d1d9];
+  }
+}
+
+@layer components {
+  .high-density-panel {
+    @apply bg-[#161b22] border border-[#30363d] rounded;
+  }
+  
+  .high-density-input {
+    @apply bg-[#0d1117] border border-[#30363d] text-[#c9d1d9] focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all;
+  }
+
+  .high-density-button-primary {
+    @apply bg-blue-600 hover:bg-blue-500 text-white font-bold rounded px-4 py-2 transition-colors uppercase tracking-widest text-xs;
+  }
+
+  .high-density-button-secondary {
+    @apply bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] font-bold rounded px-4 py-2 border border-[#30363d] transition-colors uppercase tracking-widest text-xs;
+  }
+
+  .mono-label {
+    @apply font-mono text-[10px] uppercase tracking-widest text-gray-500;
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-[#0d1117];
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-[#30363d] rounded-full hover:bg-[#484f58];
+}

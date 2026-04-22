@@ -1,0 +1,12 @@
+{
+  "name": "Unified Data Ingestion & Routing Platform",
+  "description": "A serverless, event-driven gateway for intelligent data digitization, OCR processing, and multi-sector routing (Health, Education, Analytics).",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "AI-powered Document Processing",
+    "Multi-sector Data Routing",
+    "Centralized Analytics Dashboard"
+  ]
+}

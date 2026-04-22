@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "submission": {
+      "title": "Data Submission",
+      "description": "A digitised record routed to specific sectors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "rawImageUrl": { "type": "string", "description": "URL of the uploaded scan" },
+        "sector": { "type": "string", "enum": ["Health", "Education", "Admin", "Unsorted"] },
+        "status": { "type": "string", "enum": ["Pending", "Processed", "Flagged"] },
+        "extractedData": { "type": "object", "description": "JSON object containing sector-specific records (FHIR or Student Records)" },
+        "confidence": { "type": "number", "description": "AI confidence score 0-1" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["userId", "sector", "status", "createdAt"]
+    },
+    "userProfile": {
+      "title": "User Profile",
+      "description": "User account details and roles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Clerk"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "submissions/{submissionId}": {
+      "schema": "submission",
+      "description": "Central pool of all ingested records."
+    },
+    "users/{userId}": {
+      "schema": "userProfile",
+      "description": "User roles and permissions."
+    }
+  }
+}
