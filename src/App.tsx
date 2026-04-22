@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth, getUserProfile, UserProfile, signIn, logout } from './lib/firebase';
+import { onAuthStateChanged, auth, logout, getUserProfile, UserProfile, signIn } from './lib/firebase';
 import { 
   Database, 
   LayoutDashboard, 
@@ -83,22 +82,15 @@ function Sidebar({ userProfile, isOpen, setIsOpen }: { userProfile: UserProfile 
 
           <div className="p-4 mt-auto border-t border-[#30363d]">
             {userProfile && (
-              <div className="px-3 py-3 mb-4 rounded bg-[#161b22] border border-[#30363d]">
-                <p className="text-[9px] text-gray-500 font-mono uppercase tracking-widest mb-1">Authenticated</p>
-                <p className="text-xs font-bold text-white truncate">{userProfile.email}</p>
+              <div className="px-3 py-3 rounded bg-[#161b22] border border-[#30363d]">
+                <p className="text-[9px] text-gray-500 font-mono uppercase tracking-widest mb-1">Status</p>
+                <p className="text-xs font-bold text-white truncate">Local Ingestion Active</p>
                 <div className="flex items-center gap-1.5 mt-2">
-                  <div className={cn("w-1.5 h-1.5 rounded-full", userProfile.role === 'Admin' ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]" : "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]")} />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#8b949e]">{userProfile.role}</span>
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#8b949e]">Guest Access</span>
                 </div>
               </div>
             )}
-            <button 
-              onClick={() => { logout(); navigate('/login'); }}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded text-red-400 hover:bg-red-900/10 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <LogOut size={16} />
-              <span>Terminate Session</span>
-            </button>
           </div>
         </div>
       </motion.aside>
@@ -109,24 +101,17 @@ function Sidebar({ userProfile, isOpen, setIsOpen }: { userProfile: UserProfile 
 // --- Main App ---
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>({ uid: 'local-session', email: 'public-node@riversstate.gov' });
+  const [userProfile, setUserProfile] = useState<UserProfile | null>({
+    uid: 'local-session',
+    email: 'public-node@riversstate.gov',
+    role: 'Admin',
+    updatedAt: new Date()
+  });
+  const [loading, setLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      if (u) {
-        const profile = await getUserProfile(u.uid);
-        setUserProfile(profile);
-      } else {
-        setUserProfile(null);
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  // We no longer need the auth listener for local-only non-authenticated mode
 
   if (loading) {
     return (

@@ -1,7 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { User } from 'firebase/auth';
-import { db } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { saveLocalData, UserProfile } from '../lib/firebase';
 import { processDocument, ExtractedData } from '../lib/ai';
 import { 
   Upload, 
@@ -18,7 +16,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 
-export default function IngestionPortal({ user }: { user: User }) {
+export default function IngestionPortal({ user }: { user: any }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -56,15 +54,13 @@ export default function IngestionPortal({ user }: { user: User }) {
   const finalizeSubmission = async () => {
     if (!extracted || !user) return;
     try {
-      await addDoc(collection(db, 'submissions'), {
+      saveLocalData({
         userId: user.uid,
-        rawImageUrl: preview, // In production, upload to GCS first. Here we store base64 for demo.
+        rawImageUrl: preview,
         sector: extracted.sector,
         status: 'Processed',
         extractedData: extracted.data,
         confidence: extracted.confidence,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
       });
       setSubmitted(true);
       // Reset after delay

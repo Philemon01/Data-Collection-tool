@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { db } from '../lib/firebase';
-import { collection, query, orderBy, onSnapshot, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+import { getLocalData, deleteLocalData } from '../lib/firebase';
 import { 
   Database, 
   Search, 
@@ -35,12 +34,8 @@ export default function AdminDashboard() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    const q = query(collection(db, 'submissions'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Submission[];
-      setSubmissions(data);
-    });
-    return () => unsubscribe();
+    // Basic poll or initial load
+    setSubmissions(getLocalData());
   }, []);
 
   const filteredSubmissions = submissions.filter(s => {
@@ -51,7 +46,9 @@ export default function AdminDashboard() {
 
   const handleDelete = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this record? This will also remove it from the Central Data Lake (BigQuery Mirror).")) {
-      await deleteDoc(doc(db, 'submissions', id));
+      deleteLocalData(id);
+      setSubmissions(getLocalData());
+      if (selectedId === id) setSelectedId(null);
     }
   };
 
